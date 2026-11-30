@@ -17,15 +17,30 @@ import { bumpCardsVersion } from './cards-store.js';
 
 // ========== 카드 관리 ==========
 
+// 카드가 많고 사진이 카드 안에 들어 있어서, 목록을 받을 때마다 읽기와 용량이 많이 들어요.
+// 그래서 이 페이지를 열어 둔 동안은 한 번만 받고, 추가·수정·숨김·삭제는 받아 둔 목록에도 똑같이 반영해요.
+// (페이지를 새로고침하면 서버에서 새로 받아요. 이 목록은 메모리에만 있고 다른 페이지와는 상관없어요.)
+let cardsMemo = { promise: null, list: null };
+
+const sortByDex = (list) => list.sort((a, b) => a.dexNo - b.dexNo);
+
 /**
  * 모든 카드 조회 (번호순)
  */
 export async function getAllCards() {
   try {
-    const snapshot = await getDocs(collection(db, 'cards'));
-    return snapshot.docs
-      .map((doc) => ({ id: doc.id, ...doc.data() }))
-      .sort((a, b) => a.dexNo - b.dexNo);
+    if (!cardsMemo.promise) {
+      const promise = getDocs(collection(db, 'cards')).then((snapshot) => {
+        const list = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+        cardsMemo.list = list;
+        return list;
+      });
+      cardsMemo.promise = promise;
+      // 실패한 결과는 붙잡아 두지 않아요 (다음에 다시 시도)
+      promise.catch(() => { if (cardsMemo.promise === promise) cardsMemo = { promise: null, list: null }; });
+    }
+    const list = await cardsMemo.promise;
+    return sortByDex(list.map((c) => ({ ...c })));
   } catch (error) {
     console.error('카드 조회 실패:', error);
     throw error;
@@ -37,7 +52,11 @@ export async function getAllCards() {
  */
 export async function isDexNoDuplicate(dexNo, excludeId = null) {
   try {
-    const snapshot = await getDocs(query(collection(db, 'cards'), where('dexNo', '==', parseInt(dexNo))));
+    const no = parseInt(dexNo);
+    if (cardsMemo.list) {
+      return cardsMemo.list.some((c) => c.dexNo === no && c.id !== excludeId);
+    }
+    const snapshot = await getDocs(query(collection(db, 'cards'), where('dexNo', '==', no)));
     if (snapshot.empty) return false;
     if (excludeId) {
       return !snapshot.docs.some((doc) => doc.id === excludeId);
@@ -78,6 +97,13 @@ export async function getNextHiddenNo() {
   }
 }
 
+// 받아 둔 목록 안의 카드 한 장에 방금 저장한 값을 똑같이 반영해요
+function patchCachedCard(cardId, fields) {
+  if (!cardsMemo.list) return;
+  const card = cardsMemo.list.find((c) => c.id === cardId);
+  if (card) Object.assign(card, fields);
+}
+
 /**
  * 카드 추가
  */
@@ -96,6 +122,7 @@ export async function addCard(cardData) {
     };
 
     const docRef = await addDoc(collection(db, 'cards'), newCard);
+    if (cardsMemo.list) cardsMemo.list.push({ id: docRef.id, ...newCard });
     await bumpCardsVersion();
     return { id: docRef.id, ...newCard };
   } catch (error) {
@@ -118,6 +145,7 @@ export async function updateCard(cardId, updates) {
     }
 
     await updateDoc(doc(db, 'cards', cardId), updates);
+    patchCachedCard(cardId, updates);
     await bumpCardsVersion();
   } catch (error) {
     console.error('카드 수정 실패:', error);
@@ -131,6 +159,7 @@ export async function updateCard(cardId, updates) {
 export async function toggleCardActive(cardId, currentActive) {
   try {
     await updateDoc(doc(db, 'cards', cardId), { active: !currentActive });
+    patchCachedCard(cardId, { active: !currentActive });
     await bumpCardsVersion();
   } catch (error) {
     console.error('카드 상태 변경 실패:', error);
@@ -144,6 +173,10 @@ export async function toggleCardActive(cardId, currentActive) {
 export async function deleteCard(cardId) {
   try {
     await deleteDoc(doc(db, 'cards', cardId));
+    if (cardsMemo.list) {
+      const at = cardsMemo.list.findIndex((c) => c.id === cardId);
+      if (at >= 0) cardsMemo.list.splice(at, 1);
+    }
     await bumpCardsVersion();
   } catch (error) {
     console.error('카드 삭제 실패:', error);

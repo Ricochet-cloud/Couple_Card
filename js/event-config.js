@@ -25,8 +25,8 @@ export const EVENT = {
   // ※ 클리어한 난이도도 계속 '다시 하기'로 할 수 있어요. 보상은 난이도마다 한 번만 줘요.
   levels: [
     { key: 'EASY',   name: 'EASY',   desc: '커맨드 6개 · 버튼도 같이 반짝여요',  rewardTickets: 3 },
-    { key: 'NORMAL', name: 'NORMAL', desc: '커맨드 8개 · 말풍선만 보고',  rewardTickets: 5 },
-    { key: 'HARD',   name: 'HARD',   desc: '커맨드 10개 · 6종류 · 빠르게',       rewardDexNo: 183 },
+    { key: 'NORMAL', name: 'NORMAL', desc: '커맨드 8개 · 말풍선만 보고',  rewardTickets: 5, openAfterDays: 2 },
+    { key: 'HARD',   name: 'HARD',   desc: '커맨드 10개 · 6종류 · 빠르게',       rewardDexNo: 183, openAfterDays: 4 },
   ],
 };
 

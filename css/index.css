@@ -396,6 +396,19 @@ main {
   color: var(--error);
 }
 
+.quiz-quote {
+  margin: calc(-1 * var(--spacing-sm)) 0 var(--spacing-md);
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  font-family: 'Galmuri';
+  color: var(--text-dark);
+  background: var(--bg-cream);
+  border-left: 3px solid var(--wood-light);
+  word-break: break-word;
+}
+
 /* 방명록 */
 .guestbook-section {
   padding: var(--spacing-md);

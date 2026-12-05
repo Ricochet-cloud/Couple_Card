@@ -331,7 +331,7 @@
       await updateMissionUI();
 
       // 오늘의 퀴즈
-      await updateQuizUI();
+      await updateQuizUI(allCards);
 
       // 방명록
       await updateGuestbookUI();
@@ -414,13 +414,13 @@
       });
     }
 
-    async function updateQuizUI() {
+    async function updateQuizUI(allCards) {
       const quizSection = document.getElementById('quizSection');
       try {
-        const result = await assignOrGetDailyQuiz();
+        const result = await assignOrGetDailyQuiz(allCards);
 
         if (result.noQuizzes) {
-          quizSection.innerHTML = '<div class="mission-empty">등록된 퀴즈가 없어요</div>';
+          quizSection.innerHTML = '<div class="mission-empty">카드를 조금 더 모으면 퀴즈가 나와요</div>';
           return;
         }
 
@@ -456,6 +456,7 @@
 
       quizSection.innerHTML = `
         <div class="quiz-question">${escapeHtml(quiz.question)}</div>
+        ${quiz.quote ? `<div class="quiz-quote">“${escapeHtml(quiz.quote)}”</div>` : ''}
         <div class="quiz-choices">${choicesHtml}</div>
         ${resultHtml}
       `;

@@ -5,7 +5,7 @@
 export default {
   // 상대 캐릭터
   opponent: {
-    name: '상대',                   // 말풍선 위에 나오는 이름
+    name: '아카자',                   // 말풍선 위에 나오는 이름
     image: 'opponent.png',          // assets/opponent.png (세로로 긴 그림 추천, 배경 투명 PNG)
     fallback: '🎭',                 // 그림이 없을 때 대신 보여줄 글자
   },

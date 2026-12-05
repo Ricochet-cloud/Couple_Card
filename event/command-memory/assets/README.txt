@@ -13,3 +13,8 @@
 - 다른 이름이나 .webp 를 쓰고 싶으면 ../settings.js 에서 파일 이름만 바꿔요.
 - 버튼 색, 상대 이름, 대사, 난이도도 ../settings.js 에서 바꿔요.
 - 용량은 그림 한 장에 300KB 이하로 해 주세요. (휴대폰에서 빨리 떠요)
+
+pip install pillow
+cd $env:USERPROFILE\Downloads
+python cut_icons.py "시트파일이름.png"
+copy .\out\cmd-*.png C:\My_Project_Pri\Couple_card_calude\Couple_Card\event\command-memory\assets\

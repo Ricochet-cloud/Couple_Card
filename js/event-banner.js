@@ -13,6 +13,7 @@ export async function initEventBanner() {
     return;
   }
 
+  document.getElementById('eventBannerTitle').textContent = `${EVENT.title} 이벤트`;
   const left = daysLeft();
   let sub = status === 'upcoming' ? `${EVENT.startDate}부터 시작해요` : (EVENT.levels.length > 1 ? '난이도별로 클리어하면 보상을 받아요' : '클리어하면 보상을 받아요');
   if (status === 'open' && left !== null) sub += left === 0 ? ' · 오늘까지!' : ` · D-${left}`;

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>커맨드 따라하기</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="../event-bridge.js"></script>
+</head>
+<body>
+  <div class="game" id="game">
+    <header class="hud">
+      <span class="hud__level" id="hudLevel"></span>
+      <span class="hud__round" id="hudRound"></span>
+      <span class="hud__lives" id="hudLives" aria-label="남은 기회"></span>
+    </header>
+
+    <section class="stage">
+      <div class="bubble" id="bubble">
+        <div class="bubble__name" id="oppName"></div>
+        <div class="bubble__text" id="bubbleText"></div>
+        <div class="bubble__cmd" id="bubbleCmd" aria-hidden="true"></div>
+      </div>
+      <div class="opponent" id="opponent"></div>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+    </section>
+
+    <section class="pad" id="pad" aria-label="커맨드 버튼"></section>
+
+    <div class="overlay show" id="overlay">
+      <div class="overlay__box">
+        <div class="overlay__title" id="overlayTitle">커맨드 따라하기</div>
+        <p class="overlay__text" id="overlayText">상대가 보여주는 커맨드를 기억했다가<br>똑같은 순서로 눌러요.</p>
+        <button type="button" class="overlay__btn" id="overlayBtn">시작하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

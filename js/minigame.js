@@ -28,10 +28,12 @@ const EMOJIS = ['🍎','🍊','🍋','🍇','🍓','🍒','🥝','🍑','🍉','
                 '🐶','🐱','🐰','🐻','🐼','🐸','🦊','🐧','🌸','🌻','⭐','🌙',
                 '🍀','🎈','🎀','🔔','🍪','🧸'];
 
-// 이미지 파일 (30장: tile_01.webp ~ tile_29.webp)
+// 이미지 파일 (29장: tile_01.webp ~ tile_29.webp)
 const IMAGE_FILES = Array.from({ length: 29 }, (_, i) =>
   './images/sichuan/tile_' + String(i + 1).padStart(2, '0') + '.webp'
 );
+
+const IMAGE_TIMEOUT_MS = 6000;     // 타일 그림을 기다리는 최대 시간. 그때까지 안 온 그림은 빼고 시작
 
 // ============ 점수 규칙 (숫자는 여기서만 바꾸면 돼요) ============
 const SCORE = {
@@ -476,6 +478,29 @@ export const SichuanGame = (function () {
     return EMOJIS.map((e, i) => ({ id: 'emo' + i, emoji: e }));
   }
 
+  // 그림을 전부 미리 받아 둔다 (빈 타일이 보이거나 새 판에서 그림이 늦게 뜨지 않게).
+  // 실패하면 한 번 더 받고, 그래도 안 되는 그림은 빼고 돌려준다. 하나도 못 받으면 이모지로 한다.
+  async function loadCards() {
+    const loadImage = (src) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+    const loaded = [];
+    const all = Promise.all(defaultCards().map(async (card) => {
+      if (!card.img) { loaded.push(card); return; }
+      try {
+        const img = await loadImage(card.img).catch(() => loadImage(card.img));
+        loaded.push(Object.assign({ preloaded: img }, card)); // 받은 그림을 붙잡아 둬서 다시 받지 않게
+      } catch (e) {
+        console.warn('타일 그림 불러오기 실패:', card.img);
+      }
+    }));
+    await Promise.race([all, new Promise((resolve) => setTimeout(resolve, IMAGE_TIMEOUT_MS))]);
+    return loaded.length ? loaded.slice() : EMOJIS.map((e, i) => ({ id: 'emo' + i, emoji: e }));
+  }
+
   function toast(msg) {
     const t = getEl('sichuan-toast');
     if (!t) return;
@@ -559,6 +584,7 @@ export const SichuanGame = (function () {
     el.className = 'sichuan-tile';
     if (tile.card.img) {
       const img = document.createElement('img');
+      img.decoding = 'sync'; // 섞을 때 그림이 깜빡이지 않게
       img.src = tile.card.img;
       img.alt = '';
       img.draggable = false;
@@ -689,11 +715,14 @@ export const SichuanGame = (function () {
     locked = true;
     select(p);
     drawPath(path);
+    const myRun = runId; // 지워지는 사이에 "다시"를 누르면 새 판의 타일을 건드리지 않게
     setTimeout(() => {
+      if (myRun !== runId) return;
       tileEl(a).classList.add('removing');
       tileEl(p).classList.add('removing');
     }, 180);
     setTimeout(() => {
+      if (myRun !== runId) return;
       grid[a.r][a.c] = null;
       grid[p.r][p.c] = null;
       cellEls[a.r][a.c].innerHTML = '';
@@ -878,7 +907,7 @@ export const SichuanGame = (function () {
 
   return {
     startGame: startGame,
-    defaultCards: defaultCards,
+    loadCards: loadCards,
     setOnClear: (fn) => { window.onSichuanClear = fn; },
     // ?dev=1 테스트용: 시간이 다 된 것처럼 바로 종료 (점수는 현재까지 쌓인 값)
     devClear: function () { if (!gameOver) endGame(); },

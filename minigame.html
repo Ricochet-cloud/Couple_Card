@@ -58,7 +58,7 @@
           </div>
 
           <div class="sichuan-board-wrap">
-            <div class="sichuan-board" id="sichuan-board"></div>
+            <div class="sichuan-board" id="sichuan-board"><p class="sichuan-loading">타일을 불러오고 있어요...</p></div>
             <svg id="sichuan-lines"></svg>
           </div>
 
@@ -115,7 +115,7 @@
     async function init() {
       try {
         // 게임 시작
-        SichuanGame.startGame(SichuanGame.defaultCards());
+        SichuanGame.startGame(await SichuanGame.loadCards());
 
         // 시간 종료 시 보상 처리 (기준 점수 이상일 때만 호출됨)
         SichuanGame.setOnClear(async (result) => {
